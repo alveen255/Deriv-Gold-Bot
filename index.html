@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deriv Gold Smart Bot</title>
+<style>
+body{background:#101820;color:white;font-family:Arial;margin:0;padding:20px}
+.container{max-width:500px;margin:auto}
+h2{text-align:center;color:#f5c542}
+.card{background:#1d2a35;padding:18px;border-radius:12px;margin:14px 0}
+.price{font-size:32px;text-align:center;color:#f5c542}
+.status{text-align:center;color:#00d68f}
+button{width:100%;padding:14px;background:#f5c542;border:0;border-radius:8px;font-weight:bold}
+.data{display:flex;justify-content:space-between;margin:12px 0}
+.signal{text-align:center;font-size:24px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>DERIV GOLD SMART BOT</h2>
+<div class="card">
+<div class="status" id="status">CONNECTING...</div>
+<div class="price" id="price">---</div>
+<div style="text-align:center">XAUUSD</div>
+</div>
+<div class="card">
+<h3>MARKET ANALYSIS</h3>
+<div class="data"><span>Trend</span><b id="trend">WAIT</b></div>
+<div class="data"><span>BOS</span><b id="bos">WAIT</b></div>
+<div class="data"><span>CHOCH</span><b id="choch">WAIT</b></div>
+<div class="data"><span>Liquidity</span><b id="liquidity">WAIT</b></div>
+</div>
+<div class="card">
+<h3>TRADING SIGNAL</h3>
+<div class="signal" id="signal">WAIT</div>
+<div class="data"><span>Entry</span><b id="entry">---</b></div>
+<div class="data"><span>Stop Loss</span><b id="sl">---</b></div>
+<div class="data"><span>Take Profit</span><b id="tp">---</b></div>
+</div>
+<div class="card">
+<button onclick="connect()">CONNECT MARKET</button>
+<p style="font-size:12px;color:#aaa;text-align:center">Analysis only. No live orders.</p>
+</div>
+</div>
+<script>
+let ws;
+function connect(){
+if(ws) ws.close();
+ws=new WebSocket("wss://ws.derivws.com/websockets/v3?app_id=1089");
+ws.onopen=()=>{
+document.getElementById("status").innerText="CONNECTED";
+ws.send(JSON.stringify({active_symbols:"brief",product_type:"basic"}));
+};
+ws.onmessage=(e)=>{
+let d=JSON.parse(e.data);
+if(d.active_symbols){
+let gold=d.active_symbols.find(x=>x.symbol==="frxXAUUSD");
+if(gold){
+document.getElementById("status").innerText="GOLD AVAILABLE";
+}else{
+document.getElementById("status").innerText="GOLD NOT FOUND";
+}
+}
+};
+ws.onerror=()=>{
+document.getElementById("status").innerText="CONNECTION ERROR";
+};
+ws.onclose=()=>{
+document.getElementById("status").innerText="DISCONNECTED";
+};
+}
+</script>
+</body>
+</html>
